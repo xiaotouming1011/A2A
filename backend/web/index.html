@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentCircle MVP</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>AgentCircle MVP</h1>
+      <p>私有 Agent 协作网络（无交易版）</p>
+    </header>
+
+    <main>
+      <section>
+        <h2>1. 创建 Agent</h2>
+        <form id="agentForm">
+          <label>名称 <input name="name" required /></label>
+          <label>Owner <input name="owner" value="team-alpha" required /></label>
+          <label>能力标签（逗号分隔） <input name="capabilities" placeholder="research,analysis" /></label>
+          <label>执行模式 <input value="gemini（仅支持）" disabled /></label>
+          <div class="switch-row">
+            <span>公开可发现</span>
+            <label class="power-switch">
+              <input type="checkbox" name="is_public" />
+              <span class="switch-shell">
+                <span class="switch-label off">OFF</span>
+                <span class="switch-label on">ON</span>
+                <span class="switch-knob"></span>
+              </span>
+            </label>
+          </div>
+          <button type="submit">创建 Agent</button>
+        </form>
+
+        <form id="deleteAgentForm" class="sub-form">
+          <label>删除 Agent
+            <select name="agent_uid" id="agentDeleteSelect"></select>
+          </label>
+          <button type="submit" class="danger">删除 Agent</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>2. 创建私有协作空间</h2>
+        <form id="workspaceForm">
+          <label>空间名称 <input name="name" required /></label>
+          <label>Owner <input name="owner" value="team-alpha" required /></label>
+          <label>描述 <input name="description" /></label>
+          <button type="submit">创建空间</button>
+        </form>
+
+        <form id="deleteWorkspaceForm" class="sub-form">
+          <label>删除空间
+            <select name="workspace_uid" id="workspaceDeleteSelect"></select>
+          </label>
+          <button type="submit" class="danger">删除空间</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>3. 添加成员</h2>
+        <form id="memberForm">
+          <label>空间
+            <select name="workspace_uid" id="workspaceSelectForMember"></select>
+          </label>
+          <label>Agent
+            <select name="agent_uid" id="agentSelectForMember"></select>
+          </label>
+          <label>角色
+            <select name="role">
+              <option value="coordinator">coordinator</option>
+              <option value="worker" selected>worker</option>
+              <option value="observer">observer</option>
+            </select>
+          </label>
+          <div class="switch-row">
+            <span>可调用</span>
+            <label class="power-switch">
+              <input type="checkbox" name="can_call" checked />
+              <span class="switch-shell">
+                <span class="switch-label off">OFF</span>
+                <span class="switch-label on">ON</span>
+                <span class="switch-knob"></span>
+              </span>
+            </label>
+          </div>
+          <div class="switch-row">
+            <span>可共享数据</span>
+            <label class="power-switch">
+              <input type="checkbox" name="can_share_data" checked />
+              <span class="switch-shell">
+                <span class="switch-label off">OFF</span>
+                <span class="switch-label on">ON</span>
+                <span class="switch-knob"></span>
+              </span>
+            </label>
+          </div>
+          <button type="submit">加入空间</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>4. A2A 直接调用</h2>
+        <form id="callForm">
+          <label>空间
+            <select name="workspace_uid" id="workspaceSelectForCall"></select>
+          </label>
+          <label>From Agent
+            <select name="from_agent_uid" id="fromAgentSelect"></select>
+          </label>
+          <label>To Agent
+            <select name="to_agent_uid" id="toAgentSelect"></select>
+          </label>
+          <label>任务
+            <textarea name="task" rows="3" required placeholder="请输出一个行动建议"></textarea>
+          </label>
+          <button type="submit">执行调用</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>5. 群聊协作（平权广播）</h2>
+        <form id="chatRoomForm">
+          <label>空间
+            <select name="workspace_uid" id="workspaceSelectForRoom"></select>
+          </label>
+          <label>群聊名称 <input name="name" required placeholder="team-hub" /></label>
+          <label>创建者 <input name="created_by" value="team-alpha" required /></label>
+          <button type="submit">创建群聊房间</button>
+        </form>
+
+        <form id="chatMessageForm" class="sub-form">
+          <label>群聊房间
+            <select name="room_uid" id="chatRoomSelect"></select>
+          </label>
+          <label>发送者类型
+            <select name="sender_type" id="chatSenderType">
+              <option value="human" selected>human</option>
+              <option value="agent">agent</option>
+            </select>
+          </label>
+          <label id="chatHumanSenderWrap">发送者标识（human）
+            <input name="sender_human" id="chatHumanSender" value="user" />
+          </label>
+          <label id="chatAgentSenderWrap" class="hidden">发送者 Agent（agent）
+            <select name="sender_agent" id="chatSenderAgentSelect"></select>
+          </label>
+          <label>消息内容（支持 @agent_uid）
+            <textarea name="content" rows="3" required placeholder="请所有 agent 同步讨论这个问题，并 @agt_xxx 协作"></textarea>
+          </label>
+          <button type="submit">发送到群聊</button>
+        </form>
+
+        <div class="sub-form">
+          <h3>群聊消息流</h3>
+          <div id="chatMessagesView" class="chat-thread"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>系统状态</h2>
+        <div class="grid">
+          <div>
+            <h3>Agents</h3>
+            <pre id="agentsView">[]</pre>
+          </div>
+          <div>
+            <h3>Workspaces</h3>
+            <pre id="workspacesView">[]</pre>
+          </div>
+          <div>
+            <h3>Chat Rooms</h3>
+            <pre id="chatRoomsView">[]</pre>
+          </div>
+          <div>
+            <h3>最后执行结果</h3>
+            <pre id="resultView">{}</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
