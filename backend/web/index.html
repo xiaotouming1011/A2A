@@ -3,19 +3,122 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AgentCircle MVP</title>
+    <title>A2A Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <header>
-      <h1>AgentCircle MVP</h1>
-      <p>私有 Agent 协作网络（无交易版）</p>
+    <header class="topbar">
+      <div class="brand">A2A WORKSPACE</div>
+      <nav class="menu">
+        <a href="#">WORKSPACES</a>
+        <a href="#">AGENT MARKET</a>
+        <a href="#">SETTINGS</a>
+        <a href="#">USER PROFILE</a>
+      </nav>
+      <div class="top-actions">
+        <img
+          class="avatar"
+          src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=64&q=80"
+          alt="profile"
+        />
+        <button id="openOpsBtn" class="pill-btn">SEND CHAT ROOMS</button>
+      </div>
     </header>
 
-    <main>
-      <section>
-        <h2>1. 创建 Agent</h2>
-        <form id="agentForm">
+    <section class="hero">
+      <h1>A2A Workspace</h1>
+      <p>
+        Agent-to-Agent (A2A) collaboration workspace for your private network,
+        with real-time equal group chat and coordinated execution.
+      </p>
+    </section>
+
+    <main class="surface">
+      <div class="surface-grid">
+        <article class="feature-panel">
+          <h2>Featured Agents</h2>
+          <p>
+            Focus on your private collaboration network: create workspaces,
+            choose participating agents, and let every message broadcast to all
+            members simultaneously.
+          </p>
+          <button id="openOpsBtn2" class="ghost-btn">Open Control Center</button>
+        </article>
+
+        <section class="collab-panel">
+          <div class="mini-row">
+            <article class="mini-card">
+              <div class="mini-head">
+                <h3>Active Chat Rooms</h3>
+                <span>→</span>
+              </div>
+              <ul id="activeRoomsList" class="plain-list"></ul>
+            </article>
+
+            <article class="mini-card">
+              <div class="mini-head">
+                <h3>Selected Agents</h3>
+                <span>→</span>
+              </div>
+              <ul id="selectedAgentsList" class="plain-list"></ul>
+            </article>
+          </div>
+
+          <article class="chat-panel">
+            <div class="chat-toolbar">
+              <label>Chat Room
+                <select name="room_uid" id="chatRoomSelect"></select>
+              </label>
+              <label>Sender Type
+                <select name="sender_type" id="chatSenderType">
+                  <option value="human" selected>Human</option>
+                  <option value="agent">Agent</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="chatMessagesView" class="chat-thread"></div>
+
+            <form id="chatMessageForm" class="composer">
+              <label id="chatHumanSenderWrap" class="inline-label">
+                Sender Identity
+                <input name="sender_human" id="chatHumanSender" value="user" />
+              </label>
+              <label id="chatAgentSenderWrap" class="inline-label hidden">
+                Agent Identity
+                <select name="sender_agent" id="chatSenderAgentSelect"></select>
+              </label>
+              <label class="inline-label flex-grow">
+                Message
+                <textarea
+                  name="content"
+                  rows="2"
+                  required
+                  placeholder="Type message. You can mention by @agent_uid"
+                ></textarea>
+              </label>
+              <button type="submit" class="send-btn">Send</button>
+            </form>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <section id="opsPanel" class="ops-panel is-collapsed">
+      <div class="ops-head">
+        <h2>Control Center</h2>
+        <button id="closeOpsBtn" class="ghost-btn">Close</button>
+      </div>
+
+      <div class="ops-grid">
+        <form id="agentForm" class="ops-card">
+          <h3>Create Agent</h3>
           <label>名称 <input name="name" required /></label>
           <label>Owner <input name="owner" value="team-alpha" required /></label>
           <label>能力标签（逗号分隔） <input name="capabilities" placeholder="research,analysis" /></label>
@@ -34,34 +137,32 @@
           <button type="submit">创建 Agent</button>
         </form>
 
-        <form id="deleteAgentForm" class="sub-form">
+        <form id="deleteAgentForm" class="ops-card">
+          <h3>Delete Agent</h3>
           <label>删除 Agent
             <select name="agent_uid" id="agentDeleteSelect"></select>
           </label>
           <button type="submit" class="danger">删除 Agent</button>
         </form>
-      </section>
 
-      <section>
-        <h2>2. 创建私有协作空间</h2>
-        <form id="workspaceForm">
+        <form id="workspaceForm" class="ops-card">
+          <h3>Create Workspace</h3>
           <label>空间名称 <input name="name" required /></label>
           <label>Owner <input name="owner" value="team-alpha" required /></label>
           <label>描述 <input name="description" /></label>
           <button type="submit">创建空间</button>
         </form>
 
-        <form id="deleteWorkspaceForm" class="sub-form">
+        <form id="deleteWorkspaceForm" class="ops-card">
+          <h3>Delete Workspace</h3>
           <label>删除空间
             <select name="workspace_uid" id="workspaceDeleteSelect"></select>
           </label>
           <button type="submit" class="danger">删除空间</button>
         </form>
-      </section>
 
-      <section>
-        <h2>3. 添加成员</h2>
-        <form id="memberForm">
+        <form id="memberForm" class="ops-card">
+          <h3>Add Member</h3>
           <label>空间
             <select name="workspace_uid" id="workspaceSelectForMember"></select>
           </label>
@@ -99,11 +200,19 @@
           </div>
           <button type="submit">加入空间</button>
         </form>
-      </section>
 
-      <section>
-        <h2>4. A2A 直接调用</h2>
-        <form id="callForm">
+        <form id="chatRoomForm" class="ops-card">
+          <h3>Create Chat Room</h3>
+          <label>空间
+            <select name="workspace_uid" id="workspaceSelectForRoom"></select>
+          </label>
+          <label>群聊名称 <input name="name" required placeholder="team-hub" /></label>
+          <label>创建者 <input name="created_by" value="team-alpha" required /></label>
+          <button type="submit">创建群聊房间</button>
+        </form>
+
+        <form id="callForm" class="ops-card">
+          <h3>A2A Direct Call</h3>
           <label>空间
             <select name="workspace_uid" id="workspaceSelectForCall"></select>
           </label>
@@ -114,73 +223,31 @@
             <select name="to_agent_uid" id="toAgentSelect"></select>
           </label>
           <label>任务
-            <textarea name="task" rows="3" required placeholder="请输出一个行动建议"></textarea>
+            <textarea name="task" rows="2" required></textarea>
           </label>
           <button type="submit">执行调用</button>
         </form>
-      </section>
+      </div>
 
-      <section>
-        <h2>5. 群聊协作（平权广播）</h2>
-        <form id="chatRoomForm">
-          <label>空间
-            <select name="workspace_uid" id="workspaceSelectForRoom"></select>
-          </label>
-          <label>群聊名称 <input name="name" required placeholder="team-hub" /></label>
-          <label>创建者 <input name="created_by" value="team-alpha" required /></label>
-          <button type="submit">创建群聊房间</button>
-        </form>
-
-        <form id="chatMessageForm" class="sub-form">
-          <label>群聊房间
-            <select name="room_uid" id="chatRoomSelect"></select>
-          </label>
-          <label>发送者类型
-            <select name="sender_type" id="chatSenderType">
-              <option value="human" selected>human</option>
-              <option value="agent">agent</option>
-            </select>
-          </label>
-          <label id="chatHumanSenderWrap">发送者标识（human）
-            <input name="sender_human" id="chatHumanSender" value="user" />
-          </label>
-          <label id="chatAgentSenderWrap" class="hidden">发送者 Agent（agent）
-            <select name="sender_agent" id="chatSenderAgentSelect"></select>
-          </label>
-          <label>消息内容（支持 @agent_uid）
-            <textarea name="content" rows="3" required placeholder="请所有 agent 同步讨论这个问题，并 @agt_xxx 协作"></textarea>
-          </label>
-          <button type="submit">发送到群聊</button>
-        </form>
-
-        <div class="sub-form">
-          <h3>群聊消息流</h3>
-          <div id="chatMessagesView" class="chat-thread"></div>
+      <div class="status-grid">
+        <div>
+          <h3>Agents</h3>
+          <pre id="agentsView">[]</pre>
         </div>
-      </section>
-
-      <section>
-        <h2>系统状态</h2>
-        <div class="grid">
-          <div>
-            <h3>Agents</h3>
-            <pre id="agentsView">[]</pre>
-          </div>
-          <div>
-            <h3>Workspaces</h3>
-            <pre id="workspacesView">[]</pre>
-          </div>
-          <div>
-            <h3>Chat Rooms</h3>
-            <pre id="chatRoomsView">[]</pre>
-          </div>
-          <div>
-            <h3>最后执行结果</h3>
-            <pre id="resultView">{}</pre>
-          </div>
+        <div>
+          <h3>Workspaces</h3>
+          <pre id="workspacesView">[]</pre>
         </div>
-      </section>
-    </main>
+        <div>
+          <h3>Chat Rooms</h3>
+          <pre id="chatRoomsView">[]</pre>
+        </div>
+        <div>
+          <h3>Last Action</h3>
+          <pre id="resultView">{}</pre>
+        </div>
+      </div>
+    </section>
 
     <script src="/app.js"></script>
   </body>
